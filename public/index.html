@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tiny AI RSS · AI 新闻聚合阅读器</title>
+    <meta name="description" content="零依赖的 AI 新闻 RSS 聚合器：多信源去重、时间+热度综合排序、分页浏览、关键词订阅。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Ccircle cx='11' cy='11' r='3' fill='%23fff'/%3E%3Cpath d='M22 11a10 10 0 0 0-10 10' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◉</span>
+        <span class="brand-name">Tiny AI RSS</span>
+        <span class="brand-sub">零依赖 · 多信源 · 关键词订阅</span>
+      </div>
+
+      <div class="searchbox">
+        <input id="search" type="search" placeholder="搜索标题 / 摘要 / 来源（按 / 聚焦）" autocomplete="off" />
+        <button id="searchClear" class="ghost tiny" title="清空">✕</button>
+      </div>
+
+      <div class="top-actions">
+        <div id="stats" class="stats"></div>
+        <button id="refreshBtn" class="primary">刷新</button>
+        <button id="sourcesBtn" class="ghost">信源</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>排序方式</h2>
+          <div class="chips" id="sortChips">
+            <button class="chip" data-sort="hybrid" title="时间衰减 + 信源权重 + 关键词命中 + 互动量">综合热度</button>
+            <button class="chip" data-sort="time">最新优先</button>
+            <button class="chip" data-sort="heat">热度优先</button>
+          </div>
+          <p class="hint" id="sortHint"></p>
+        </section>
+
+        <section class="panel">
+          <h2>时间范围</h2>
+          <div class="chips" id="timeChips">
+            <button class="chip" data-time="all">全部</button>
+            <button class="chip" data-time="24h">24 小时</button>
+            <button class="chip" data-time="3d">3 天</button>
+            <button class="chip" data-time="7d">7 天</button>
+            <button class="chip" data-time="30d">30 天</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>信源分类</h2>
+          <div class="chips vertical" id="catChips"></div>
+        </section>
+
+        <section class="panel">
+          <h2>关键词订阅</h2>
+          <div class="field">
+            <label for="kwMode">模式</label>
+            <select id="kwMode">
+              <option value="off">关闭</option>
+              <option value="highlight">高亮（提权 + 标黄）</option>
+              <option value="filter">过滤（只看命中）</option>
+            </select>
+          </div>
+          <form id="kwForm" class="kw-form">
+            <input id="kwInput" type="text" placeholder="输入关键词，如 MCP / 多模态" maxlength="40" autocomplete="off" />
+            <button type="submit" class="primary tiny">订阅</button>
+          </form>
+          <ul id="kwList" class="kw-list"></ul>
+          <label class="check">
+            <input id="onlyKeywords" type="checkbox" />
+            <span>仅显示命中关键词的条目</span>
+          </label>
+          <p class="hint">关键词会参与热度加权，并在标题/摘要中标黄。</p>
+        </section>
+
+        <section class="panel">
+          <h2>显示选项</h2>
+          <div class="field">
+            <label for="pageSize">每页条数</label>
+            <select id="pageSize">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="minHeat">热度阈值 <b id="minHeatVal">0</b></label>
+            <input id="minHeat" type="range" min="0" max="90" step="5" value="0" />
+          </div>
+          <div class="field">
+            <label for="language">语言</label>
+            <select id="language">
+              <option value="all">不限</option>
+              <option value="zh">中文</option>
+              <option value="en">英文</option>
+            </select>
+          </div>
+          <label class="check">
+            <input id="dedupeTitle" type="checkbox" checked />
+            <span>跨来源合并重复标题</span>
+          </label>
+          <label class="check">
+            <input id="onlyEnabled" type="checkbox" checked />
+            <span>仅包含已启用信源</span>
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2>数据</h2>
+          <div class="link-row">
+            <a href="/api/opml" download="tiny-ai-rss.opml" class="ghost tiny">导出 OPML</a>
+            <a href="/api/export" target="_blank" rel="noreferrer" class="ghost tiny">导出配置</a>
+          </div>
+          <p class="hint">OPML 可直接导入 Feedly / Inoreader / FreshRSS。</p>
+        </section>
+      </aside>
+
+      <section class="content">
+        <div class="listhead">
+          <div id="summary" class="summary">加载中…</div>
+          <div id="activeFilters" class="active-filters"></div>
+        </div>
+
+        <div id="list" class="list" aria-live="polite"></div>
+        <nav id="pager" class="pager" aria-label="分页"></nav>
+      </section>
+    </main>
+
+    <div id="drawer" class="drawer" hidden>
+      <div class="drawer-card">
+        <div class="drawer-head">
+          <h2>信源管理 / 健康看板</h2>
+          <button id="drawerClose" class="ghost tiny">关闭</button>
+        </div>
+
+        <form id="srcForm" class="src-form">
+          <div class="src-form-title">＋ 添加自定义信源</div>
+          <input id="srcName" type="text" placeholder="名称，如 我的 AI 周报" maxlength="60" autocomplete="off" />
+          <input id="srcUrl" type="text" placeholder="RSS / Atom 地址，如 https://example.com/feed.xml" maxlength="500" autocomplete="off" />
+          <div class="src-form-row">
+            <select id="srcCat" title="分类"></select>
+            <select id="srcLang" title="语言">
+              <option value="en">英文</option>
+              <option value="zh">中文</option>
+            </select>
+            <input id="srcWeight" type="number" min="0.1" max="1" step="0.05" value="0.6" title="权重 0.1-1.0，越高热度加成越多" />
+            <button type="submit" class="primary tiny">添加</button>
+          </div>
+          <p class="hint">添加时会立刻抓取一次做校验，抓不到内容会直接提示原因。</p>
+        </form>
+
+        <div id="sourceList" class="source-list"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <footer class="footer">
+      <span>Tiny AI RSS · 本地运行 · 数据只存于本机 <code>data/state.json</code></span>
+      <span id="version"></span>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Runtime state — the crawled article cache, keywords, custom sources and
+# per-feed telemetry live here. It is machine-local, can grow to megabytes and
+# contains third-party article text, so it is never committed.
+# ---------------------------------------------------------------------------
+data/
+data/state.json
+data/*.corrupt-*
+
+# Logs, pid file and other local run artefacts written by start.ps1
+logs/
+.run/
+*.log
+*.pid
+
+# Local memory / semantic index artefacts (editor tooling, not part of the app)
+.memsearch/
+
+# Dependencies and build output (the project itself has zero dependencies)
+node_modules/
+dist/
+build/
+coverage/
+
+# Local environment and secrets — never commit these
+.env
+.env.*
+*.env
+*.local
+secrets.json
+config.local.json
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files and manual backups
+*.tmp
+*.temp
+*.bak
+*.bak-*
+*.orig
+*.rej

@@ -1,0 +1,21 @@
+{
+  "name": "tiny-ai-rss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A zero-dependency, lightweight AI news RSS reader: multi-source aggregation, heat ranking, keyword subscription.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "lint": "node tools/lint.mjs",
+    "probe": "node tools/probe-sources.mjs",
+    "selftest": "node tools/selftest.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "license": "MIT"
+}
